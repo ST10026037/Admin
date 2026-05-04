@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Claimly – Admin Dashboard</title>
+  <meta name="description" content="Claimly internal claims management." />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-sheet" id="modalSheet">
+      <div class="modal-handle"></div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <section class="screen active" id="screen-admin-login">
+    <div class="top-nav">
+      <button type="button" class="back-btn" style="visibility:hidden" >←</button>
+      <span class="nav-title">Admin Panel</span>
+      <span class="admin-badge" style="margin-left:auto;">ADMIN</span>
+    </div>
+
+    <div style="padding:48px 24px;">
+      <div style="text-align:center;margin-bottom:36px;">
+        <div style="margin-bottom:12px;color:var(--teal);"><i data-lucide="shield-alert" style="width:48px;height:48px;"></i></div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--navy);">Admin Access</h2>
+        <p style="font-size:13px;color:var(--text-secondary);margin-top:6px;">For internal use only. Claim review and payout management.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="adminPassword">Admin Password</label>
+        <input class="form-input" type="password" id="adminPassword" placeholder="Enter admin password" />
+        <span class="input-hint">Demo password: <strong>claimly2024</strong></span>
+        <span class="input-error" id="errAdminPw">Incorrect password. Please try again.</span>
+      </div>
+
+      <button class="btn btn-primary" onclick="App.adminLogin()">Access Admin Panel →</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 17: ADMIN DASHBOARD
+  ============================================================ -->
+  <section class="screen" id="screen-admin">
+    <div class="admin-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img class="admin-logo" src="assets/claimly-logo.png" alt="Claimly" />
+        <div>
+          <div class="admin-title">Claimly Admin</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:2px;">Claims Management &amp; Payout</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="admin-badge">INTERNAL</span>
+        <button class="btn btn-ghost btn-sm" style="color:rgba(255,255,255,0.7);" onclick="App.logout()">Sign Out</button>
+      </div>
+    </div>
+
+    <div style="padding:20px;overflow-y:auto;min-height:calc(100vh - 80px);">
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button class="btn btn-secondary btn-sm" id="adminTabClaims" style="width:auto;" onclick="App.adminSetTab('claims')">Claims</button>
+        <button class="btn btn-secondary btn-sm" id="adminTabUsers" style="width:auto;" onclick="App.adminSetTab('users')">Users</button>
+      </div>
+
+      <div id="adminUsersPanel" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;">
+          <h3 style="font-size:15px;font-weight:700;color:var(--navy);">All Users</h3>
+          <input class="form-input" type="text" id="adminUserSearch" placeholder="Search name or phone" oninput="App.renderAdminUsers()" style="width:190px;padding:7px 12px;font-size:12px;border-radius:6px;" />
+        </div>
+        <div id="adminUsersContainer"></div>
+        <div class="empty-state" id="adminUsersEmpty" style="display:none;padding:22px 0;">
+          <div class="es-icon"><i data-lucide="users"></i></div>
+          <div class="es-title">No users found</div>
+          <div class="es-desc">Try a different search.</div>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;" id="adminStats">
+        <div class="card" style="text-align:center;padding:14px;">
+          <div style="font-size:24px;font-weight:800;color:var(--navy);" id="adminStatTotal">0</div>
+          <div style="font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.4px;">Total Claims</div>
+        </div>
+        <div class="card" style="text-align:center;padding:14px;">
+          <div style="font-size:24px;font-weight:800;color:var(--warning);" id="adminStatReview">0</div>
+          <div style="font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.4px;">Under Review</div>
+        </div>
+        <div class="card" style="text-align:center;padding:14px;">
+          <div style="font-size:24px;font-weight:800;color:var(--success);" id="adminStatPaid">0</div>
+          <div style="font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.4px;">Paid Out</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;">
+        <h3 style="font-size:15px;font-weight:700;color:var(--navy);">All Claims</h3>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <input class="form-input" type="text" id="adminSearch" placeholder="Search ref or phone" oninput="App.renderAdminClaims()" style="width:165px;padding:7px 12px;font-size:12px;border-radius:6px;" />
+          <select class="form-select" id="adminStatusFilter" style="width:auto;padding:7px 32px 7px 12px;font-size:12px;" onchange="App.renderAdminClaims()">
+            <option value="all">All Statuses</option>
+            <option value="submitted">Submitted</option>
+            <option value="under_review">Under Review</option>
+            <option value="approved">Approved</option>
+            <option value="paid">Paid</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="adminClaimsContainer"></div>
+    </div>
+  </section>
+
+
+</div>
+
+<script src="env-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

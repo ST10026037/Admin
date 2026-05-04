@@ -1,0 +1,11 @@
+{
+  "name": "claimly-admin-dashboard",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/generate-env.js",
+    "dev": "serve -l 8125 ."
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}
